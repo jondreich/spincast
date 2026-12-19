@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Spincast</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1>Spincast</h1>
+      <p class="sub">Arrow keys move &middot; OK selects &middot; Back exits</p>
+    </header>
+
+    <nav class="grid" id="menu">
+      <button class="tile focusable" data-action="hello">Say hello</button>
+      <button class="tile focusable" data-action="info">Device info</button>
+      <button class="tile focusable" data-action="clock">Toggle clock</button>
+      <button class="tile focusable" data-action="exit">Exit</button>
+    </nav>
+
+    <section id="output" aria-live="polite"></section>
+    <div id="clock" hidden></div>
+    <div id="keylog"></div>
+  </main>
+
+  <!-- built from src/ by scripts/build.mjs -->
+  <script src="js/main.js"></script>
+</body>
+</html>

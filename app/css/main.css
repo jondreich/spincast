@@ -1,0 +1,67 @@
+/* Designed for a 1920x1080 viewport. Keep everything inside a ~5% safe area
+   because many TVs overscan the edges. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #101418;
+  color: #e8edf2;
+  font-family: "LG Smart UI", "Museo Sans", Helvetica, Arial, sans-serif;
+  cursor: default;
+}
+
+#app {
+  position: absolute;
+  top: 54px; left: 96px; right: 96px; bottom: 54px;
+}
+
+h1 { font-size: 72px; margin: 0 0 8px; }
+.sub { font-size: 28px; color: #8a97a5; margin: 0 0 56px; }
+
+.grid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.tile {
+  width: 360px;
+  height: 200px;
+  margin: 0 32px 32px 0;
+  border: 4px solid transparent;
+  border-radius: 16px;
+  background: #1c242c;
+  color: inherit;
+  font: inherit;
+  font-size: 36px;
+  outline: none;
+  -webkit-transition: -webkit-transform 120ms, border-color 120ms;
+  transition: transform 120ms, border-color 120ms;
+}
+
+.tile.focused {
+  border-color: #ff3d6e;
+  background: #26313b;
+  -webkit-transform: scale(1.06);
+  transform: scale(1.06);
+}
+
+#output { font-size: 32px; margin-top: 24px; min-height: 48px; white-space: pre-line; }
+
+#clock {
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 48px;
+  color: #8a97a5;
+}
+
+#keylog {
+  position: absolute;
+  bottom: 0; left: 0;
+  font-size: 22px;
+  color: #56616c;
+}

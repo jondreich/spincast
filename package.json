@@ -1,0 +1,34 @@
+{
+  "name": "spincast",
+  "version": "0.0.1",
+  "private": true,
+  "description": "LG webOS TV homebrew app",
+  "scripts": {
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc",
+    "compile": "node scripts/build.mjs",
+    "compile:dev": "node scripts/build.mjs --dev",
+    "icons": "node scripts/make-icons.js",
+    "package": "ares-package app -o dist",
+    "manifest": "node scripts/manifest.js",
+    "build": "npm run typecheck && npm run compile && npm run package && npm run manifest",
+    "build:dev": "npm run typecheck && npm run compile:dev && npm run package",
+    "device:add": "ares-setup-device",
+    "device:list": "ares-setup-device --list",
+    "deploy": "node scripts/deploy.js",
+    "launch": "node scripts/deploy.js --launch-only",
+    "inspect": "node scripts/deploy.js --inspect"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.31",
+    "@webos-tools/cli": "^3.2.6",
+    "@webosbrew/pub-utils": "^1.1.0",
+    "acorn": "^8.19.2",
+    "core-js": "^3.52.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
