@@ -33,8 +33,8 @@ To drop old TVs, raise `TARGET_CHROME` in `scripts/build.mjs` (webOS 4 = 53, 5 =
 
 ## Prerequisites
 
-- Node 20 or newer (`@webos-tools/cli` 3.x requires it)
-- `npm install`, which installs the `ares-*` CLI and the manifest generator locally
+- [mise](https://mise.jdx.dev). `mise install` sets up the Node and pnpm versions pinned in [mise.toml](mise.toml), and puts `node_modules/.bin` on your PATH so `ares-*` commands work directly.
+- `pnpm install`, which installs the `ares-*` CLI, the compiler toolchain and the manifest generator locally. pnpm settings, such as which packages may run install scripts, are in [pnpm-workspace.yaml](pnpm-workspace.yaml). pnpm 12 won't install packages published in the last 24 hours, so a brand-new release may take a day to resolve.
 - A TV in one of these states:
   - **Developer Mode**: install the "Developer Mode" app from the LG Content Store and sign in with an LG developer account. The dev session expires. Extend it from the Developer Mode app, or dev-installed apps stop launching.
   - **Rooted with Homebrew Channel**: no expiry. See https://www.webosbrew.org/rooting. To use the `ares` CLI, turn on the SSH server in Homebrew Channel's settings.
@@ -42,22 +42,22 @@ To drop old TVs, raise `TARGET_CHROME` in `scripts/build.mjs` (webOS 4 = 53, 5 =
 ## Develop
 
 ```sh
-npm run dev          # watch src/ and serve http://localhost:8080. Arrows + Enter, Esc = Back
-npm run typecheck    # tsc --noEmit
-npm run icons        # regenerate placeholder icons
+pnpm dev          # watch src/ and serve http://localhost:8080. Arrows + Enter, Esc = Back
+pnpm typecheck    # tsc --noEmit
+pnpm icons        # regenerate placeholder icons
 ```
 
 ## Run on the TV
 
 ```sh
-npm run device:add   # once: interactive. Name the device (e.g. "tv"), enter its IP
+pnpm device:add   # once: interactive. Name the device (e.g. "tv"), enter its IP
                      # Dev Mode: port 9922, user "prisoner", then fetch the key
                      #   ares-novacom --device tv --getkey   (passphrase shown in the Dev Mode app)
                      # Rooted: port 22, user "root"
-npm run build        # typecheck + minified compile -> dist/org.spincast.app_0.0.1_all.ipk + manifest
-npm run build:dev    # same, but unminified with inline source maps (for ares-inspect)
-TV_DEVICE=tv npm run deploy    # ares-install + ares-launch
-TV_DEVICE=tv npm run inspect   # Chrome DevTools attached to the running app
+pnpm build        # typecheck + minified compile -> dist/org.spincast.app_0.0.1_all.ipk + manifest
+pnpm build:dev    # same, but unminified with inline source maps (for ares-inspect)
+TV_DEVICE=tv pnpm run deploy    # ares-install + ares-launch
+TV_DEVICE=tv pnpm inspect   # Chrome DevTools attached to the running app
 ```
 
 If `ares-shell`/`ares-novacom` fails against the Dev Mode SSH server, add these lines to `~/.ssh/config` for the TV's host:
@@ -72,7 +72,7 @@ On a rooted TV you can also skip the CLI: copy the `.ipk` over and install it fr
 ## Publishing to the Homebrew Channel repo
 
 1. Change the app `id` in `app/appinfo.json` to one you own (reverse-domain, lowercase; don't use `com.lge.*`, `com.webos.*`, or `com.palm.*`), and bump `version` for every release.
-2. Build the release with `SOURCE_URL=https://github.com/<you>/spincast npm run build`.
+2. Build the release with `SOURCE_URL=https://github.com/<you>/spincast pnpm build`.
 3. Attach `dist/*.ipk` and `dist/*.manifest.json` to a GitHub release. The manifest names the IPK by a relative filename, so both files have to sit side by side.
 4. Fork https://github.com/webosbrew/apps-repo and add `packages/<your-app-id>.yml`:
 

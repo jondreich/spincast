@@ -11,7 +11,7 @@ const appinfoPath = path.join(root, 'app', 'appinfo.json');
 const appinfo = JSON.parse(fs.readFileSync(appinfoPath, 'utf8'));
 const ipk = path.join(root, 'dist', `${appinfo.id}_${appinfo.version}_all.ipk`);
 if (!fs.existsSync(ipk)) {
-  console.error(`Missing ${path.relative(root, ipk)}. Run "npm run package" first.`);
+  console.error(`Missing ${path.relative(root, ipk)}. Run "pnpm package" first.`);
   process.exit(1);
 }
 

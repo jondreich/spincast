@@ -1,0 +1,10 @@
+# Toolchain for Spincast. Run `mise install` once; mise activates these in this directory.
+[tools]
+# Active LTS line (Lithium). @webos-tools/cli needs >= 20.
+node = "26.15.1"
+# Keep in sync with "packageManager" in package.json.
+pnpm = "12.30.1"
+
+[env]
+# Puts the project-local ares-* and webOS tools on PATH, e.g. `ares-setup-device --list`.
+_.path = ["./node_modules/.bin"]

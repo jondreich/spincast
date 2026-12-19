@@ -11,8 +11,8 @@
     "icons": "node scripts/make-icons.js",
     "package": "ares-package app -o dist",
     "manifest": "node scripts/manifest.js",
-    "build": "npm run typecheck && npm run compile && npm run package && npm run manifest",
-    "build:dev": "npm run typecheck && npm run compile:dev && npm run package",
+    "build": "pnpm typecheck && pnpm compile && pnpm package && pnpm manifest",
+    "build:dev": "pnpm typecheck && pnpm compile:dev && pnpm package",
     "device:add": "ares-setup-device",
     "device:list": "ares-setup-device --list",
     "deploy": "node scripts/deploy.js",
@@ -24,11 +24,12 @@
     "@webos-tools/cli": "^3.2.6",
     "@webosbrew/pub-utils": "^1.1.0",
     "acorn": "^8.19.2",
-    "core-js": "^3.52.0",
+    "core-js": "^3.51.0",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }

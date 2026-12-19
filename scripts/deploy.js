@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Installs the newest IPK from dist/ on the TV and launches it.
-//   npm run deploy               install + launch
-//   npm run launch               launch only
-//   npm run inspect              open Web Inspector for the running app
+//   pnpm run deploy            install + launch
+//   pnpm launch               launch only
+//   pnpm inspect              open Web Inspector for the running app
 // Target device: TV_DEVICE env var, else the CLI's default device.
 'use strict';
 const { execFileSync } = require('child_process');
@@ -27,7 +27,7 @@ if (mode === '--inspect') {
 if (mode !== '--launch-only') {
   const ipk = path.join(root, 'dist', `${appinfo.id}_${appinfo.version}_all.ipk`);
   if (!fs.existsSync(ipk)) {
-    console.error(`Missing ${path.relative(root, ipk)}. Run "npm run package" first.`);
+    console.error(`Missing ${path.relative(root, ipk)}. Run "pnpm package" first.`);
     process.exit(1);
   }
   run('ares-install', [...device, ipk]);
