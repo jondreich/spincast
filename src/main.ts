@@ -42,8 +42,10 @@ function render(): void {
   if (screen === 'now-playing') nowPlaying.render(state, settings?.playerName ?? DEFAULT_PLAYER_NAME);
 }
 
+const SETUP_CONNECT_TIMEOUT_MS = 10_000;
+
 /** Creates a player for `s`. Call from a key/click handler when possible, so audio can start. */
-function startPlayer(s: Settings): Promise<boolean> {
+function startPlayer(s: Settings, timeoutMs = Infinity): Promise<boolean> {
   player?.destroy();
   player = new SpincastPlayer({
     serverUrl: s.serverUrl,
@@ -55,7 +57,7 @@ function startPlayer(s: Settings): Promise<boolean> {
     },
   });
   void player.unlock();
-  return player.connect();
+  return player.connect(timeoutMs);
 }
 
 async function submitSetup(values: SetupValues): Promise<void> {
@@ -67,7 +69,7 @@ async function submitSetup(values: SetupValues): Promise<void> {
   const next: Settings = { serverUrl: normalized.url, playerName: values.playerName.trim() || DEFAULT_PLAYER_NAME };
   setup.setError('');
   setup.setBusy(true);
-  const ok = await startPlayer(next);
+  const ok = await startPlayer(next, SETUP_CONNECT_TIMEOUT_MS);
   setup.setBusy(false);
   if (!ok) {
     player?.destroy();

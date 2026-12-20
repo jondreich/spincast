@@ -21,6 +21,7 @@ export class SpincastPlayer {
   private state: AppState;
   private snapshot: PlayerSnapshot | null = null;
   private connecting = false;
+  private everConnected = false;
   private disconnectedSince: number | null = null;
   private readonly tick: ReturnType<typeof setInterval>;
 
@@ -73,16 +74,20 @@ export class SpincastPlayer {
     return unlocked;
   }
 
-  /** Resolves true once connected. On failure the library keeps retrying. */
-  async connect(): Promise<boolean> {
+  /**
+   * Resolves true once connected, or false on failure or after `timeoutMs`.
+   * Either way the library keeps retrying in the background until destroy().
+   */
+  async connect(timeoutMs = Infinity): Promise<boolean> {
     this.connecting = true;
+    this.disconnectedSince ??= performance.now();
     this.refresh();
+    const attempt = this.player.connect().then(() => true, () => false);
+    const timeout = Number.isFinite(timeoutMs)
+      ? new Promise<boolean>((resolve) => setTimeout(() => resolve(false), timeoutMs))
+      : null;
     try {
-      await this.player.connect();
-      return true;
-    } catch {
-      this.disconnectedSince ??= performance.now();
-      return false;
+      return await (timeout ? Promise.race([attempt, timeout]) : attempt);
     } finally {
       this.connecting = false;
       this.refresh();
@@ -138,14 +143,15 @@ export class SpincastPlayer {
 
     if (this.player?.isConnected) {
       this.disconnectedSince = null;
+      this.everConnected = true;
       this.state.connection = 'connected';
-    } else if (this.connecting && this.disconnectedSince === null) {
-      this.state.connection = 'connecting';
-    } else if (this.disconnectedSince === null && this.state.connection === 'idle') {
+    } else if (this.disconnectedSince === null) {
       this.state.connection = 'idle';
     } else {
-      this.disconnectedSince ??= now;
-      this.state.connection = now - this.disconnectedSince >= UNREACHABLE_AFTER_MS ? 'unreachable' : 'reconnecting';
+      const waiting = now - this.disconnectedSince;
+      this.state.connection = waiting >= UNREACHABLE_AFTER_MS
+        ? 'unreachable'
+        : this.connecting && !this.everConnected ? 'connecting' : 'reconnecting';
     }
     this.emit();
   }
