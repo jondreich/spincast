@@ -8,6 +8,7 @@ import {
 import { renderPairing } from './views/pairing';
 import { createNowPlayingView } from './views/now-playing';
 import { createSetupView, type SetupValues } from './views/setup';
+import { createVolumeOverlay } from './views/volume';
 
 type Screen = 'setup' | 'now-playing';
 
@@ -24,6 +25,8 @@ const nowPlaying = createNowPlayingView({
     perform(state.commands.includes(command) ? { type: 'command', command } : { type: 'notice', text: 'Not available' });
   },
 });
+
+const volumeOverlay = createVolumeOverlay();
 
 const setup = createSetupView({
   onSubmit: (values) => void submitSetup(values),
@@ -110,10 +113,13 @@ function perform(action: Action): void {
       }
       break;
     case 'volume':
-      if (player && state) nowPlaying.notice(`Volume ${player.setVolume(state.volume + action.delta)}`);
+      if (player && state) {
+        if (state.muted) player.toggleMute();
+        volumeOverlay.show(player.setVolume(state.volume + action.delta), false);
+      }
       break;
     case 'toggle-mute':
-      if (player) nowPlaying.notice(player.toggleMute() ? 'Muted' : 'Unmuted');
+      if (player && state) volumeOverlay.show(state.volume, player.toggleMute());
       break;
     case 'open-settings':
       showSetup();
