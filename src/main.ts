@@ -1,16 +1,19 @@
 import appinfo from '../app/appinfo.json';
+import { accountPlan } from './account';
 import { AMBIENT_AFTER_MS } from './ambient';
 import type { AppState } from './app-state';
 import { startClock } from './clock';
 import { nowPlayingAction, type Action } from './controls';
 import { discoverServer } from './discovery';
 import { KEYS } from './keys';
+import { apiUrlFor, revokeToken, signIn } from './ma-api';
+import { watchParty, type PartyInfo } from './party';
 import { positionAt } from './progress';
 import { replaceTvScreensaver } from './screensaver';
 import { clampOffset, createScrubber } from './scrub';
 import { SpincastPlayer } from './sendspin';
 import {
-  DEFAULT_PLAYER_NAME, loadSettings, normalizeServerAddress, saveSettings, serverLabel, type Settings,
+  DEFAULT_PLAYER_NAME, loadSettings, normalizeServerAddress, saveSettings, serverLabel, type Account, type Settings,
 } from './settings';
 import { createAmbientView } from './views/ambient';
 import { renderPairing } from './views/pairing';
@@ -26,6 +29,7 @@ let player: SpincastPlayer | null = null;
 let state: AppState | null = null;
 let screen: Screen = 'setup';
 let lastBackAt: number | null = null;
+let party: { stop(): void } | null = null;
 
 const nowPlaying = createNowPlayingView({
   onButton: (button) => {
@@ -95,6 +99,33 @@ function render(): void {
   if (ambient.active) ambient.render(state);
 }
 
+function showParty(info: PartyInfo | null): void {
+  nowPlaying.setParty(info);
+  ambient.setParty(info);
+}
+
+/** Watches for a party on this TV while signed in to Music Assistant. */
+function startParty(): void {
+  party?.stop();
+  party = null;
+  showParty(null);
+  const s = settings;
+  if (!s?.account) return;
+  party = watchParty({
+    apiUrl: apiUrlFor(s.serverUrl),
+    token: s.account.token,
+    clientId: () => player?.clientId ?? null,
+    onChange: showParty,
+    onSignInLost: () => {
+      party = null;
+      if (settings?.account?.token !== s.account?.token) return;
+      settings = { serverUrl: s.serverUrl, playerName: s.playerName };
+      saveSettings(settings);
+      nowPlaying.notice('Music Assistant sign-in expired. Sign in again in Settings.');
+    },
+  });
+}
+
 const SETUP_CONNECT_TIMEOUT_MS = 10_000;
 
 /** Creates a player for `s`. Call from a key/click handler when possible, so audio can start. */
@@ -119,20 +150,45 @@ async function submitSetup(values: SetupValues): Promise<void> {
     setup.setError(normalized.error);
     return;
   }
-  const next: Settings = { serverUrl: normalized.url, playerName: values.playerName.trim() || DEFAULT_PLAYER_NAME };
+  const playerName = values.playerName.trim() || DEFAULT_PLAYER_NAME;
+  const plan = accountPlan(values, normalized.url, settings);
+  if (plan.type === 'error') {
+    setup.setError(plan.message);
+    return;
+  }
   setup.setError('');
   setup.setBusy(true);
+
+  let account: Account | undefined = plan.type === 'keep' ? plan.account : undefined;
+  if (plan.type === 'sign-in') {
+    try {
+      const token = await signIn(apiUrlFor(normalized.url), plan.username, plan.password, `Spincast (${playerName})`);
+      account = { username: plan.username, token };
+    } catch (err) {
+      setup.setBusy(false);
+      setup.setError(`Sign-in failed: ${err instanceof Error ? err.message : String(err)}`);
+      return;
+    }
+  }
+
+  const next: Settings = { serverUrl: normalized.url, playerName };
+  if (account) next.account = account;
   const ok = await startPlayer(next, SETUP_CONNECT_TIMEOUT_MS);
   setup.setBusy(false);
   if (!ok) {
     player?.destroy();
     player = null;
     state = null;
+    if (plan.type === 'sign-in' && account) void revokeToken(apiUrlFor(next.serverUrl), account.token);
     setup.setError(`Couldn't reach ${serverLabel(next.serverUrl)}`);
     return;
   }
+  // A token that is no longer used gets revoked, so it doesn't linger on the server.
+  const old = settings?.account;
+  if (old && settings && old.token !== account?.token) void revokeToken(apiUrlFor(settings.serverUrl), old.token);
   settings = next;
   saveSettings(next);
+  startParty();
   showNowPlaying();
 }
 
@@ -163,7 +219,11 @@ function showSetup(): void {
   setup.show({
     server: settings?.serverUrl ?? '',
     playerName: settings?.playerName ?? DEFAULT_PLAYER_NAME,
+    username: settings?.account?.username ?? '',
   });
+  setup.setAccount(settings?.account
+    ? `Signed in as ${settings.account.username}. Clear the username to sign out.`
+    : '');
   if (!settings) void searchNetwork();
 }
 
@@ -291,6 +351,7 @@ replaceTvScreensaver({
 if (settings) {
   showNowPlaying();
   void startPlayer(settings);
+  startParty();
 } else {
   showSetup();
 }

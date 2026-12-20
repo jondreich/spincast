@@ -56,6 +56,11 @@ export class SpincastPlayer {
     this.tick = setInterval(() => this.refresh(), TICK_MS);
   }
 
+  /** The Sendspin client id, which Music Assistant also uses as this player's id. */
+  get clientId(): string {
+    return this.player.clientId;
+  }
+
   get current(): AppState {
     return this.state;
   }

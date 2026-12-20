@@ -1,5 +1,7 @@
 import { DRIFT_EVERY_MS, driftPosition } from '../ambient';
 import type { AppState } from '../app-state';
+import type { PartyInfo } from '../party';
+import { qrSvg } from './qr';
 
 const FALLBACK_ART = 'largeIcon.png';
 const SCREEN = { x: 96, y: 54, width: 1728, height: 972 };
@@ -9,6 +11,8 @@ export interface AmbientView {
   show(): void;
   hide(): void;
   render(state: AppState): void;
+  /** Shows the party join QR code on the card in place of the art. */
+  setParty(info: PartyInfo | null): void;
 }
 
 export function createAmbientView(): AmbientView {
@@ -17,6 +21,7 @@ export function createAmbientView(): AmbientView {
   const art = document.getElementById('amb-art') as HTMLImageElement;
   const title = document.getElementById('amb-title')!;
   const artist = document.getElementById('amb-artist')!;
+  const qr = document.getElementById('amb-qr')!;
   let drift: ReturnType<typeof setInterval> | undefined;
   let artUrl = '';
 
@@ -54,6 +59,11 @@ export function createAmbientView(): AmbientView {
       title.textContent = t?.title ?? '';
       artist.textContent = t?.artist ?? '';
       box.classList.toggle('no-track', !t);
+    },
+    setParty(info) {
+      box.classList.toggle('party-mode', Boolean(info));
+      qr.hidden = !info;
+      if (info) qr.innerHTML = qrSvg(info.url);
     },
   };
 }

@@ -1,6 +1,8 @@
 import type { AppState } from '../app-state';
 import { formatTime, positionAt } from '../progress';
+import type { PartyInfo } from '../party';
 import { accentFromArt } from './accent';
+import { qrSvg } from './qr';
 
 const FALLBACK_ART = 'largeIcon.png';
 const NOTICE_MS = 2000;
@@ -14,12 +16,18 @@ export interface NowPlayingView {
   showHints(): void;
   /** Shows the bar at position + offsetMs while scrubbing; null returns to live progress. */
   preview(offsetMs: number | null): void;
+  /** Shows the party join QR code in place of the art, or the art again with null. */
+  setParty(info: PartyInfo | null): void;
 }
 
 export function createNowPlayingView(handlers: { onButton(button: 'previous' | 'toggle' | 'next'): void }): NowPlayingView {
   const section = byId('now-playing');
   const bg = byId('np-bg');
   const art = byId<HTMLImageElement>('np-art');
+  const thumb = byId<HTMLImageElement>('np-thumb');
+  const party = byId('np-party');
+  const qr = byId('np-qr');
+  const partyText = byId('np-party-text');
   const message = byId('np-message');
   const trackBox = byId('np-track');
   const title = byId('np-title');
@@ -45,15 +53,18 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
   byId('np-prev').addEventListener('click', () => handlers.onButton('previous'));
   play.addEventListener('click', () => handlers.onButton('toggle'));
   byId('np-next').addEventListener('click', () => handlers.onButton('next'));
-  art.addEventListener('error', () => {
-    if (art.getAttribute('src') !== FALLBACK_ART) art.src = FALLBACK_ART;
-  });
+  for (const img of [art, thumb]) {
+    img.addEventListener('error', () => {
+      if (img.getAttribute('src') !== FALLBACK_ART) img.src = FALLBACK_ART;
+    });
+  }
 
   const setArt = (url: string | undefined) => {
     const next = url || FALLBACK_ART;
     if (next === artUrl) return;
     artUrl = next;
     art.src = next;
+    thumb.src = next;
     bg.style.backgroundImage = url ? `url("${url.replace(/"/g, '%22')}")` : 'none';
     accentFromArt(url);
   };
@@ -109,6 +120,13 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
       previewOffset = offsetMs;
       progress.classList.toggle('scrubbing', offsetMs !== null);
       if (lastState) this.render(lastState, lastName);
+    },
+    setParty(info) {
+      section.classList.toggle('party-mode', Boolean(info));
+      party.hidden = !info;
+      if (!info) return;
+      qr.innerHTML = qrSvg(info.url);
+      partyText.textContent = info.text;
     },
     showHints() {
       hints.hidden = false;

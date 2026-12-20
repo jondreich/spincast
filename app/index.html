@@ -31,18 +31,34 @@
       <span>Player name</span>
       <input id="setup-name" class="focusable" type="text" autocomplete="off" spellcheck="false">
     </label>
+    <div class="field">
+      <span>Music Assistant sign-in <i class="optional">optional, shows the party QR code</i></span>
+      <div class="pair">
+        <input id="setup-user" class="focusable" type="text" placeholder="Username" autocomplete="off" spellcheck="false">
+        <input id="setup-pass" class="focusable" type="password" placeholder="Password" autocomplete="off">
+      </div>
+      <em id="setup-account" class="discovery"></em>
+    </div>
     <button id="setup-connect" class="button focusable" type="button">Connect</button>
     <p id="setup-error" class="error" role="alert"></p>
   </section>
 
   <section id="now-playing" class="screen" hidden>
-    <div class="art-wrap"><img id="np-art" alt=""></div>
+    <div class="art-wrap">
+      <img id="np-art" alt="">
+      <div id="np-party" class="party-card" hidden><div id="np-qr" class="qr"></div><p id="np-party-text" class="party-text"></p></div>
+    </div>
     <div class="info">
       <p id="np-message" class="message"></p>
       <div id="np-track">
-        <h1 id="np-title"></h1>
-        <p id="np-artist" class="artist"></p>
-        <p id="np-album" class="album"></p>
+        <div class="np-head">
+          <img id="np-thumb" class="thumb" alt="">
+          <div class="np-text">
+            <h1 id="np-title"></h1>
+            <p id="np-artist" class="artist"></p>
+            <p id="np-album" class="album"></p>
+          </div>
+        </div>
         <div class="progress">
           <div class="bar"><div id="np-bar-fill" class="fill"></div></div>
           <div class="times"><span id="np-elapsed">0:00</span><span id="np-duration">0:00</span></div>
@@ -74,6 +90,7 @@
   <div id="ambient" class="ambient" hidden>
     <div id="amb-box" class="amb-box">
       <img id="amb-art" class="amb-art" alt="">
+      <div id="amb-qr" class="amb-qr" hidden></div>
       <div class="amb-text">
         <p class="clock amb-clock"></p>
         <p id="amb-title" class="amb-title"></p>

@@ -34,6 +34,9 @@ html, body {
   width: 100%; font: inherit; font-size: 40px; padding: 18px 24px;
   color: inherit; background: #1c242c; border: 4px solid transparent; border-radius: 14px; outline: none;
 }
+.field .optional { font-style: normal; color: #5f6b78; margin-left: 12px; }
+.pair { display: flex; gap: 32px; }
+.pair input { width: auto; flex: 1; min-width: 0; }
 .discovery { display: block; min-height: 36px; margin-top: 10px; font-size: 26px; font-style: normal; color: #8a97a5; }
 .button {
   font: inherit; font-size: 36px; color: inherit; background: #1c242c;
@@ -52,6 +55,23 @@ html, body {
 .artist { font-size: 44px; margin: 0 0 8px; color: #e8edf2; }
 .album { font-size: 34px; margin: 0 0 48px; color: #8a97a5; }
 .artist, .album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Party: the join QR code takes the art's place, the art moves next to the title. */
+.np-head { display: flex; align-items: center; margin-bottom: 48px; }
+.np-head .album { margin-bottom: 0; }
+.np-text { flex: 1; min-width: 0; }
+.thumb { display: none; width: 216px; height: 216px; flex: none; object-fit: cover; border-radius: 16px; margin-right: 40px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+#now-playing.party-mode .thumb { display: block; }
+#now-playing.party-mode #np-art { display: none; }
+#now-playing.party-mode #np-title {
+  font-size: 60px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.party-card {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff; color: #101418; border-radius: 24px; padding: 56px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.qr { width: 100%; flex: 1; min-height: 0; }
+.qr svg, .amb-qr svg { display: block; width: 100%; height: 100%; }
+.party-text { flex: none; margin: 36px 0 0; font-size: 40px; font-weight: bold; text-align: center; }
 .progress .bar { height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
 .progress .fill { height: 100%; width: 0; background: var(--accent); transition: background-color 600ms; }
 .progress .bar { transition: height 150ms; }
@@ -113,6 +133,8 @@ html, body {
 .amb-title { font-size: 44px; color: #c7d0d9; }
 .amb-artist { font-size: 34px; color: #8a97a5; margin-top: 6px; }
 .amb-box.no-track .amb-art { display: none; }
+.amb-qr { width: 320px; height: 320px; flex: none; padding: 24px; background: #fff; border-radius: 18px; margin-right: 56px; }
+.amb-box.party-mode .amb-art { display: none; }
 
 /* Overlays */
 .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 12, 0.8); }

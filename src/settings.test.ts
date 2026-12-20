@@ -52,9 +52,17 @@ describe('settings persistence', () => {
     saveSettings({ serverUrl: 'ws://h:8927/sendspin', playerName: 'Lounge' }, store);
     expect(loadSettings(store)).toEqual({ serverUrl: 'ws://h:8927/sendspin', playerName: 'Lounge' });
   });
+  it('keeps the Music Assistant sign-in', () => {
+    const store = memoryStore();
+    const saved = { serverUrl: 'ws://h:8927/sendspin', playerName: 'TV', account: { username: 'jo', token: 'tok' } };
+    saveSettings(saved, store);
+    expect(loadSettings(store)).toEqual(saved);
+  });
   it('fills in a missing player name and ignores junk', () => {
     const store = memoryStore();
     store.setItem('spincast.settings', JSON.stringify({ serverUrl: 'ws://h:8927/sendspin' }));
+    expect(loadSettings(store)).toEqual({ serverUrl: 'ws://h:8927/sendspin', playerName: DEFAULT_PLAYER_NAME });
+    store.setItem('spincast.settings', JSON.stringify({ serverUrl: 'ws://h:8927/sendspin', account: { token: 5 } }));
     expect(loadSettings(store)).toEqual({ serverUrl: 'ws://h:8927/sendspin', playerName: DEFAULT_PLAYER_NAME });
     store.setItem('spincast.settings', '{not json');
     expect(loadSettings(store)).toBeNull();

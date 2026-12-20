@@ -1,7 +1,14 @@
-// Server address and player name, saved on the TV.
+// Server address, player name and optional Music Assistant sign-in, saved on the TV.
 export interface Settings {
   serverUrl: string;
   playerName: string;
+  /** A long-lived API token, for extras like the party QR code. Never the password. */
+  account?: Account;
+}
+
+export interface Account {
+  username: string;
+  token: string;
 }
 
 export interface KeyValueStore {
@@ -58,7 +65,12 @@ export function loadSettings(store: KeyValueStore = localStorage): Settings | nu
     const playerName = typeof parsed.playerName === 'string' && parsed.playerName.trim()
       ? parsed.playerName
       : DEFAULT_PLAYER_NAME;
-    return { serverUrl: parsed.serverUrl, playerName };
+    const account = parsed.account;
+    const settings: Settings = { serverUrl: parsed.serverUrl, playerName };
+    if (account && typeof account.username === 'string' && typeof account.token === 'string' && account.token) {
+      settings.account = { username: account.username, token: account.token };
+    }
+    return settings;
   } catch {
     return null;
   }
