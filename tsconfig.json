@@ -1,5 +1,5 @@
 {
-  // Type checking only. scripts/build.mjs does the actual compile (SWC -> ES5 + core-js).
+  // Type checking only. scripts/build.mjs bundles with esbuild (target chrome94).
   "compilerOptions": {
     "target": "es2022",
     "module": "esnext",
@@ -10,7 +10,8 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": false,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   "include": ["src"]
 }
