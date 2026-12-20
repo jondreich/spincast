@@ -76,11 +76,12 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
         duration.textContent = t.durationMs > 0 ? formatTime(t.durationMs) : '';
       }
 
-      play.innerHTML = state.playing ? '&#10073;&#10073;' : '&#9654;';
+      play.classList.toggle('playing', state.playing);
       play.setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
       shuffle.classList.toggle('on', state.shuffle);
       repeat.classList.toggle('on', state.repeat !== 'off');
-      repeat.textContent = state.repeat === 'one' ? 'Repeat one' : 'Repeat';
+      repeat.classList.toggle('one', state.repeat === 'one');
+      repeat.setAttribute('aria-label', state.repeat === 'one' ? 'Repeat one' : 'Repeat');
 
       const parts: string[] = [];
       if (state.groupName) parts.push(state.groupName);

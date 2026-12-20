@@ -51,12 +51,32 @@ html, body {
 .progress .bar { height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
 .progress .fill { height: 100%; width: 0; background: #ff3d6e; }
 .times { display: flex; justify-content: space-between; font-size: 28px; color: #8a97a5; margin-top: 12px; }
-.controls { display: flex; align-items: center; margin-top: 48px; }
-.round { width: 96px; height: 96px; padding: 0; border-radius: 50%; font-size: 40px; margin-right: 28px; }
-.round.big { width: 128px; height: 128px; font-size: 52px; }
-.round:hover { border-color: #ff3d6e; }
-.mode { font-size: 26px; color: #56616c; margin-left: 24px; }
+.controls { display: flex; align-items: center; margin-top: 56px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { display: block; width: 44px; height: 44px; fill: currentColor; }
+.round {
+  display: flex; align-items: center; justify-content: center;
+  width: 104px; height: 104px; padding: 0; margin-right: 24px; border-radius: 50%;
+  color: #e8edf2; background: rgba(255, 255, 255, 0.08);
+}
+.round.big { width: 136px; height: 136px; color: #101418; background: #f2f5f8; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+.round.big .icon { width: 60px; height: 60px; }
+.round:hover, .round.focused { border-color: #ff3d6e; }
+#np-play .i-pause, #np-play.playing .i-play { display: none; }
+#np-play.playing .i-pause { display: block; }
+.modes { display: flex; margin-left: 32px; }
+.mode {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 80px; height: 80px; margin-right: 8px; color: rgba(232, 237, 242, 0.35);
+}
+.mode .icon { width: 48px; height: 48px; }
 .mode.on { color: #ff3d6e; }
+.mode.on::after {
+  content: ""; position: absolute; bottom: 2px; left: 50%;
+  width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: currentColor;
+}
+#np-repeat .i-one, #np-repeat.one .i-all { display: none; }
+#np-repeat.one .i-one { display: block; }
 .status { position: absolute; left: 0; bottom: 0; margin: 0; font-size: 26px; color: #8a97a5; }
 
 /* Overlays */
