@@ -49,25 +49,38 @@ pnpm icons        # regenerate placeholder icons
 
 ## Run on the TV
 
+### Rooted TV with Homebrew Channel
+1. In Homebrew Channel's settings, turn the SSH server on, then reboot the TV.
+2. Add your key. Until a key is installed, the root password is `alpine`:
+   `ssh root@<TV_IP> 'mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys' < ~/.ssh/id_ed25519.pub`
+   Reboot the TV. Check that `ssh root@<TV_IP> 'echo ok'` works without a password, then turn telnet off in Homebrew Channel.
+3. Register the TV. `privatekey` is a file name inside `~/.ssh`, not a path:
+   `ares-setup-device -a tv -i "host=<TV_IP>" -i "port=22" -i "username=root" -i "privatekey=id_ed25519" -i "default=true"`
+
+For a rooted TV, `pnpm run deploy` uses your own `ssh` instead of `ares-install`. The ares CLI can't run commands through Homebrew Channel's SSH server. The script uploads the IPK, installs it through `luna-send` over `ssh -tt`, because `luna-send` stays silent without a terminal, then launches the app.
+
+### Developer Mode TV
+Install the Developer Mode app from the LG Content Store and sign in. Turn on Dev Mode Status, then Key Server, and note the IP and passphrase. Then:
+
 ```sh
-pnpm device:add   # once: interactive. Name the device (e.g. "tv"), enter its IP
-                     # Dev Mode: port 9922, user "prisoner", then fetch the key
-                     #   ares-novacom --device tv --getkey   (passphrase shown in the Dev Mode app)
-                     # Rooted: port 22, user "root"
-pnpm build        # typecheck + minified compile -> dist/org.spincast.app_0.0.1_all.ipk + manifest
-pnpm build:dev    # same, but unminified with inline source maps (for ares-inspect)
-TV_DEVICE=tv pnpm run deploy    # ares-install + ares-launch
-TV_DEVICE=tv pnpm inspect   # Chrome DevTools attached to the running app
+ares-setup-device -a tv -i "host=<TV_IP>" -i "port=9922" -i "username=prisoner" -i "default=true"
+ares-novacom --getkey -d tv    # passphrase from the Developer Mode app
 ```
 
-If `ares-shell`/`ares-novacom` fails against the Dev Mode SSH server, add these lines to `~/.ssh/config` for the TV's host:
+If that fails against the Dev Mode SSH server, add `HostKeyAlgorithms +ssh-rsa` and `PubkeyAcceptedKeyTypes +ssh-rsa` for the TV's host in `~/.ssh/config`. Dev Mode apps are removed when the session expires; extend it in the Developer Mode app.
 
-```
-HostKeyAlgorithms +ssh-rsa
-PubkeyAcceptedKeyTypes +ssh-rsa
+### Build, install, debug
+
+```sh
+pnpm build && pnpm run deploy        # install + launch (TV_DEVICE=<name> to pick a non-default device)
+pnpm launch                          # launch only
+pnpm build:dev && pnpm run deploy    # unminified, with source maps
+pnpm inspect                         # Web Inspector for the running app
 ```
 
-On a rooted TV you can also skip the CLI: copy the `.ipk` over and install it from Homebrew Channel, or use the webOS Dev Manager desktop app.
+`pnpm inspect` on a rooted TV tunnels the inspector on port 9998 over SSH to `http://localhost:9998`. That works even if Glasshouse firewalls the port. On a Developer Mode TV it runs `ares-inspect`.
+
+If deploy reports `EHOSTUNREACH` or says it can't reach the TV, the TV is probably off or still waking up. Wait a few seconds and retry.
 
 ## Publishing to the Homebrew Channel repo
 
