@@ -6,6 +6,7 @@ import { nowPlayingAction, type Action } from './controls';
 import { discoverServer } from './discovery';
 import { KEYS } from './keys';
 import { positionAt } from './progress';
+import { replaceTvScreensaver } from './screensaver';
 import { clampOffset, createScrubber } from './scrub';
 import { SpincastPlayer } from './sendspin';
 import {
@@ -277,6 +278,15 @@ window.addEventListener('error', (e) => showError(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => showError(e.reason));
 
 startClock();
+replaceTvScreensaver({
+  appId: appinfo.id,
+  shouldBlock: () => screen === 'now-playing' && !state?.fatalError,
+  onBlocked: () => {
+    if (ambient.active) return;
+    ambient.show();
+    render();
+  },
+});
 
 if (settings) {
   showNowPlaying();
