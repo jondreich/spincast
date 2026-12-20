@@ -13,6 +13,10 @@ export interface SetupView {
   hide(): void;
   setError(message: string): void;
   setBusy(busy: boolean): void;
+  /** Status text under the server field, for the network search. */
+  setDiscovery(text: string): void;
+  /** Fills in a found server unless the user has typed one; returns true if used. */
+  offerServer(host: string): boolean;
   /** Returns true if the key was handled. */
   handleKey(e: KeyboardEvent): boolean;
 }
@@ -23,6 +27,7 @@ export function createSetupView(handlers: { onSubmit(values: SetupValues): void;
   const name = byId<HTMLInputElement>('setup-name');
   const connect = byId<HTMLButtonElement>('setup-connect');
   const error = byId('setup-error');
+  const discovery = byId('setup-discovery');
   const items = [server, name, connect];
   const grid = new FocusGrid(items);
   let busy = false;
@@ -44,6 +49,7 @@ export function createSetupView(handlers: { onSubmit(values: SetupValues): void;
       server.value = values.server;
       name.value = values.playerName;
       error.textContent = '';
+      discovery.textContent = '';
       section.hidden = false;
       grid.focus(values.server ? 2 : 0);
     },
@@ -53,6 +59,16 @@ export function createSetupView(handlers: { onSubmit(values: SetupValues): void;
     },
     setError(message) {
       error.textContent = message;
+    },
+    setDiscovery(text) {
+      discovery.textContent = text;
+    },
+    offerServer(host) {
+      if (section.hidden || server.value.trim()) return false;
+      server.value = host;
+      if (document.activeElement === server) server.blur();
+      grid.focus(2);
+      return true;
     },
     setBusy(b) {
       busy = b;

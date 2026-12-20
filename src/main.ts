@@ -3,6 +3,7 @@ import { AMBIENT_AFTER_MS } from './ambient';
 import type { AppState } from './app-state';
 import { startClock } from './clock';
 import { nowPlayingAction, type Action } from './controls';
+import { discoverServer } from './discovery';
 import { KEYS } from './keys';
 import { positionAt } from './progress';
 import { clampOffset, createScrubber } from './scrub';
@@ -15,6 +16,7 @@ import { renderPairing } from './views/pairing';
 import { createNowPlayingView } from './views/now-playing';
 import { createSetupView, type SetupValues } from './views/setup';
 import { createVolumeOverlay } from './views/volume';
+import { networkInfo } from './webos';
 
 type Screen = 'setup' | 'now-playing';
 
@@ -133,6 +135,23 @@ async function submitSetup(values: SetupValues): Promise<void> {
   showNowPlaying();
 }
 
+let searching = false;
+
+/** Looks for a server on the local network and offers it on the setup screen. */
+async function searchNetwork(): Promise<void> {
+  if (searching) return;
+  const net = await networkInfo();
+  if (!net) return; // not on a TV, or no network
+  searching = true;
+  setup.setDiscovery('Searching your network for Music Assistant…');
+  const host = await discoverServer(net.ip, net.netmask);
+  searching = false;
+  if (screen !== 'setup') return;
+  if (!host) setup.setDiscovery('No server found. Type its address.');
+  else if (setup.offerServer(host)) setup.setDiscovery(`Found a server at ${host}`);
+  else setup.setDiscovery('');
+}
+
 function showSetup(): void {
   screen = 'setup';
   scrubber.cancel();
@@ -144,6 +163,7 @@ function showSetup(): void {
     server: settings?.serverUrl ?? '',
     playerName: settings?.playerName ?? DEFAULT_PLAYER_NAME,
   });
+  if (!settings) void searchNetwork();
 }
 
 function showNowPlaying(): void {
