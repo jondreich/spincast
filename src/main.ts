@@ -1,5 +1,6 @@
 import appinfo from '../app/appinfo.json';
 import type { AppState } from './app-state';
+import { startClock } from './clock';
 import { nowPlayingAction, type Action } from './controls';
 import { SpincastPlayer } from './sendspin';
 import {
@@ -171,6 +172,8 @@ const showError = (err: unknown) => {
 };
 window.addEventListener('error', (e) => showError(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => showError(e.reason));
+
+startClock();
 
 if (settings) {
   showNowPlaying();
