@@ -80,6 +80,20 @@ html, body {
 .np-clock { position: absolute; top: 0; right: 0; margin: 0; font-size: 40px; color: #c7d0d9; font-variant-numeric: tabular-nums; }
 .status { position: absolute; left: 0; bottom: 0; margin: 0; font-size: 26px; color: #8a97a5; }
 
+/* Ambient mode */
+.ambient { position: absolute; inset: 0; background: #000; }
+.amb-box {
+  position: absolute; top: 0; left: 0; display: flex; align-items: center; width: 1080px;
+  opacity: 0.85; transition: transform 6s ease-in-out;
+}
+.amb-art { width: 320px; height: 320px; flex: none; object-fit: cover; border-radius: 18px; margin-right: 56px; }
+.amb-text { min-width: 0; }
+.amb-clock { font-size: 120px; font-weight: 300; margin: 0 0 12px; color: #e8edf2; font-variant-numeric: tabular-nums; }
+.amb-title, .amb-artist { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amb-title { font-size: 44px; color: #c7d0d9; }
+.amb-artist { font-size: 34px; color: #8a97a5; margin-top: 6px; }
+.amb-box.no-track .amb-art { display: none; }
+
 /* Overlays */
 .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 12, 0.8); }
 .dialog { background: #1c242c; border-radius: 24px; padding: 64px 96px; text-align: center; }

@@ -1,4 +1,5 @@
 import appinfo from '../app/appinfo.json';
+import { AMBIENT_AFTER_MS } from './ambient';
 import type { AppState } from './app-state';
 import { startClock } from './clock';
 import { nowPlayingAction, type Action } from './controls';
@@ -6,6 +7,7 @@ import { SpincastPlayer } from './sendspin';
 import {
   DEFAULT_PLAYER_NAME, loadSettings, normalizeServerAddress, saveSettings, serverLabel, type Settings,
 } from './settings';
+import { createAmbientView } from './views/ambient';
 import { renderPairing } from './views/pairing';
 import { createNowPlayingView } from './views/now-playing';
 import { createSetupView, type SetupValues } from './views/setup';
@@ -28,6 +30,19 @@ const nowPlaying = createNowPlayingView({
 });
 
 const volumeOverlay = createVolumeOverlay();
+const ambient = createAmbientView();
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Restarts the countdown to ambient mode; only runs on the now-playing screen. */
+function resetIdle(): void {
+  clearTimeout(idleTimer);
+  if (screen !== 'now-playing') return;
+  idleTimer = setTimeout(() => {
+    if (screen !== 'now-playing' || state?.pairing || state?.fatalError) return resetIdle();
+    ambient.show();
+    render();
+  }, AMBIENT_AFTER_MS);
+}
 
 const setup = createSetupView({
   onSubmit: (values) => void submitSetup(values),
@@ -44,6 +59,7 @@ function render(): void {
     fatalText.textContent = state.fatalError ?? '';
   }
   if (screen === 'now-playing') nowPlaying.render(state, settings?.playerName ?? DEFAULT_PLAYER_NAME);
+  if (ambient.active) ambient.render(state);
 }
 
 const SETUP_CONNECT_TIMEOUT_MS = 10_000;
@@ -89,6 +105,8 @@ async function submitSetup(values: SetupValues): Promise<void> {
 
 function showSetup(): void {
   screen = 'setup';
+  ambient.hide();
+  resetIdle();
   nowPlaying.hide();
   setup.show({
     server: settings?.serverUrl ?? '',
@@ -100,6 +118,7 @@ function showNowPlaying(): void {
   screen = 'now-playing';
   setup.hide();
   nowPlaying.show();
+  resetIdle();
   render();
 }
 
@@ -150,6 +169,14 @@ document.addEventListener('keydown', (e) => {
   // Starting audio must be the first thing a key press does.
   if (player && state?.audioLocked) void player.unlock();
 
+  resetIdle();
+  if (ambient.active) {
+    // The first key only wakes the screen.
+    ambient.hide();
+    e.preventDefault();
+    return;
+  }
+
   if (screen === 'setup') {
     if (setup.handleKey(e)) e.preventDefault();
     return;
@@ -170,6 +197,12 @@ const showError = (err: unknown) => {
   banner.hidden = false;
   setTimeout(() => (banner.hidden = true), 8000);
 };
+// Moving the Magic Remote pointer also counts as activity.
+document.addEventListener('mousemove', () => {
+  if (ambient.active) ambient.hide();
+  resetIdle();
+});
+
 window.addEventListener('error', (e) => showError(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => showError(e.reason));
 
