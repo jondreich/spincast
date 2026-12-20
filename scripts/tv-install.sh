@@ -24,5 +24,17 @@ grep -oE '"state":"[^"]*"' "$LOG" | uniq | sed 's/"state":"\(.*\)"/  \1/'
 if [ $rc -eq 2 ]; then echo "  timed out waiting for the install to finish"; fi
 if [ $rc -ne 0 ]; then tail -c 800 "$LOG"; echo; fi
 
+# Each install resets the app's luna permissions to "public". Add tv.management,
+# which webOS 10 requires before it lets the app hold off the TV screensaver
+# (tvpower /power2). Then have luna reread the permission files.
+if [ $rc -eq 0 ]; then
+  PERMS="/var/luna-service2-dev/client-permissions.d/$ID.app.json"
+  if [ -f "$PERMS" ] && ! grep -q tv.management "$PERMS"; then
+    echo "{\"$ID-*\":[\"public\",\"tv.management\"]}" > "$PERMS"
+    ls-control scan-services > /dev/null 2>&1
+    echo "  granted tv.management (screensaver control)"
+  fi
+fi
+
 rm -f "$LOG" "$IPK"
 exit $rc
