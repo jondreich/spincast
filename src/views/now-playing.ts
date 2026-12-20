@@ -4,12 +4,14 @@ import { accentFromArt } from './accent';
 
 const FALLBACK_ART = 'largeIcon.png';
 const NOTICE_MS = 2000;
+const HINTS_MS = 6000;
 
 export interface NowPlayingView {
   show(): void;
   hide(): void;
   render(state: AppState, playerName: string): void;
   notice(text: string): void;
+  showHints(): void;
 }
 
 export function createNowPlayingView(handlers: { onButton(button: 'previous' | 'toggle' | 'next'): void }): NowPlayingView {
@@ -29,6 +31,8 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
   const repeat = byId('np-repeat');
   const status = byId('np-status');
   const noticeEl = byId('notice');
+  const hints = byId('hints');
+  let hintsTimer: ReturnType<typeof setTimeout> | undefined;
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   let artUrl: string | null = null;
 
@@ -92,6 +96,11 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
       if (state.connection === 'unreachable') parts.push(`Can't reach ${state.serverLabel}. Press Blue for settings.`);
       if (state.muted) parts.push('Muted');
       status.textContent = parts.join(' · ');
+    },
+    showHints() {
+      hints.hidden = false;
+      clearTimeout(hintsTimer);
+      hintsTimer = setTimeout(() => (hints.hidden = true), HINTS_MS);
     },
     notice(text) {
       noticeEl.textContent = text;

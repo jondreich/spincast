@@ -118,6 +118,7 @@ function showNowPlaying(): void {
   screen = 'now-playing';
   setup.hide();
   nowPlaying.show();
+  nowPlaying.showHints();
   resetIdle();
   render();
 }
@@ -143,6 +144,9 @@ function perform(action: Action): void {
       break;
     case 'open-settings':
       showSetup();
+      break;
+    case 'show-hints':
+      nowPlaying.showHints();
       break;
     case 'confirm-exit':
       lastBackAt = performance.now();

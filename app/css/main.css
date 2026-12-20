@@ -81,6 +81,19 @@ html, body {
 #np-repeat .i-one, #np-repeat.one .i-all { display: none; }
 #np-repeat.one .i-one { display: block; }
 .np-clock { position: absolute; top: 0; right: 0; margin: 0; font-size: 40px; color: #c7d0d9; font-variant-numeric: tabular-nums; }
+.hints {
+  position: absolute; right: 0; bottom: -8px; display: flex; align-items: center;
+  padding: 14px 28px; background: rgba(16, 20, 24, 0.75); border-radius: 32px;
+  font-size: 24px; color: #c7d0d9; transition: opacity 400ms;
+}
+.hints span { display: flex; align-items: center; margin-left: 28px; }
+.hints span:first-child { margin-left: 0; }
+.dot { width: 18px; height: 18px; border-radius: 50%; margin-right: 10px; }
+.dot.red { background: #e5383b; }
+.dot.green { background: #2ea043; }
+.dot.yellow { background: #f2c12e; }
+.dot.blue { background: #2f81f7; }
+.key { font-weight: normal; font-size: 18px; color: #8a97a5; margin-right: 10px; }
 .status { position: absolute; left: 0; bottom: 0; margin: 0; font-size: 26px; color: #8a97a5; }
 
 /* Ambient mode */

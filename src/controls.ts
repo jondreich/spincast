@@ -14,6 +14,7 @@ export type Action =
   | { type: 'volume'; delta: number }
   | { type: 'toggle-mute' }
   | { type: 'open-settings' }
+  | { type: 'show-hints' }
   | { type: 'confirm-exit' }
   | { type: 'exit' }
   | { type: 'notice'; text: string };
@@ -66,6 +67,8 @@ export function nowPlayingAction(
       return { type: 'toggle-mute' };
     case KEYS.BLUE:
       return { type: 'open-settings' };
+    case KEYS.INFO:
+      return { type: 'show-hints' };
     case KEYS.BACK:
     case KEYS.ESCAPE:
       return lastBackAt !== null && now - lastBackAt <= BACK_EXIT_WINDOW_MS ? { type: 'exit' } : { type: 'confirm-exit' };

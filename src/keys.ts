@@ -18,4 +18,5 @@ export const KEYS = {
   FAST_FORWARD: 417,
   CHANNEL_UP: 33,
   CHANNEL_DOWN: 34,
+  INFO: 457,
 } as const;

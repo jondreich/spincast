@@ -52,6 +52,9 @@ describe('nowPlayingAction', () => {
     expect(act(KEYS.BACK, state(), 9_000, 9_001 + BACK_EXIT_WINDOW_MS)).toEqual({ type: 'confirm-exit' });
     expect(act(KEYS.ESCAPE)).toEqual({ type: 'confirm-exit' });
   });
+  it('Info shows the key hints', () => {
+    expect(act(KEYS.INFO)).toEqual({ type: 'show-hints' });
+  });
   it('ignores other keys', () => {
     expect(act(65)).toEqual({ type: 'none' });
   });
