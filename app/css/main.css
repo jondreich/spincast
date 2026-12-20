@@ -1,5 +1,4 @@
-/* Designed for a 1920x1080 viewport. Keep everything inside a ~5% safe area
-   because many TVs overscan the edges. */
+/* 1920x1080 layout, kept inside a ~5% safe area for overscan. */
 * { box-sizing: border-box; }
 
 html, body {
@@ -10,58 +9,68 @@ html, body {
   background: #101418;
   color: #e8edf2;
   font-family: "LG Smart UI", "Museo Sans", Helvetica, Arial, sans-serif;
-  cursor: default;
 }
 
-#app {
-  position: absolute;
-  top: 54px; left: 96px; right: 96px; bottom: 54px;
+[hidden] { display: none !important; }
+
+#np-bg {
+  position: absolute; inset: -60px;
+  background: center / cover no-repeat;
+  filter: blur(60px) brightness(0.35);
+  transition: background-image 400ms;
 }
 
-h1 { font-size: 72px; margin: 0 0 8px; }
-.sub { font-size: 28px; color: #8a97a5; margin: 0 0 56px; }
+.screen { position: absolute; top: 54px; left: 96px; right: 96px; bottom: 54px; }
 
-.grid {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
+/* Setup */
+#setup h1 { font-size: 72px; margin: 0 0 8px; }
+#setup .sub { font-size: 30px; color: #8a97a5; margin: 0 0 48px; }
+.field { display: block; margin-bottom: 32px; width: 1100px; }
+.field span { display: block; font-size: 28px; color: #8a97a5; margin-bottom: 10px; }
+.field input {
+  width: 100%; font: inherit; font-size: 40px; padding: 18px 24px;
+  color: inherit; background: #1c242c; border: 4px solid transparent; border-radius: 14px; outline: none;
 }
-
-.tile {
-  width: 360px;
-  height: 200px;
-  margin: 0 32px 32px 0;
-  border: 4px solid transparent;
-  border-radius: 16px;
-  background: #1c242c;
-  color: inherit;
-  font: inherit;
-  font-size: 36px;
-  outline: none;
-  -webkit-transition: -webkit-transform 120ms, border-color 120ms;
-  transition: transform 120ms, border-color 120ms;
+.button {
+  font: inherit; font-size: 36px; color: inherit; background: #1c242c;
+  border: 4px solid transparent; border-radius: 14px; padding: 18px 56px; outline: none;
 }
+.focused, .field input:focus { border-color: #ff3d6e; background: #26313b; }
+.error { font-size: 30px; color: #ff8a8a; min-height: 40px; margin-top: 28px; }
 
-.tile.focused {
-  border-color: #ff3d6e;
-  background: #26313b;
-  -webkit-transform: scale(1.06);
-  transform: scale(1.06);
+/* Now playing */
+#now-playing { display: flex; align-items: center; }
+.art-wrap { width: 760px; height: 760px; flex: none; margin-right: 96px; }
+#np-art { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+.info { flex: 1; min-width: 0; }
+.message { font-size: 44px; line-height: 1.3; color: #c7d0d9; }
+#np-title { font-size: 72px; margin: 0 0 16px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artist { font-size: 44px; margin: 0 0 8px; color: #e8edf2; }
+.album { font-size: 34px; margin: 0 0 48px; color: #8a97a5; }
+.artist, .album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress .bar { height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
+.progress .fill { height: 100%; width: 0; background: #ff3d6e; }
+.times { display: flex; justify-content: space-between; font-size: 28px; color: #8a97a5; margin-top: 12px; }
+.controls { display: flex; align-items: center; margin-top: 48px; }
+.round { width: 96px; height: 96px; padding: 0; border-radius: 50%; font-size: 40px; margin-right: 28px; }
+.round.big { width: 128px; height: 128px; font-size: 52px; }
+.round:hover { border-color: #ff3d6e; }
+.mode { font-size: 26px; color: #56616c; margin-left: 24px; }
+.mode.on { color: #ff3d6e; }
+.status { position: absolute; left: 0; bottom: 0; margin: 0; font-size: 26px; color: #8a97a5; }
+
+/* Overlays */
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 12, 0.8); }
+.dialog { background: #1c242c; border-radius: 24px; padding: 64px 96px; text-align: center; }
+.dialog .label { font-size: 36px; margin: 0 0 24px; }
+.code { font-size: 140px; letter-spacing: 24px; font-weight: bold; margin: 0; }
+.pairing-message { font-size: 32px; color: #ff8a8a; min-height: 44px; margin: 24px 0 0; }
+.fatal p { font-size: 44px; max-width: 1300px; text-align: center; line-height: 1.4; }
+.notice {
+  position: absolute; top: 54px; right: 96px; padding: 20px 36px;
+  background: rgba(28, 36, 44, 0.95); border-radius: 16px; font-size: 34px;
 }
-
-#output { font-size: 32px; margin-top: 24px; min-height: 48px; white-space: pre-line; }
-
-#clock {
-  position: absolute;
-  top: 0; right: 0;
-  font-size: 48px;
-  color: #8a97a5;
-}
-
-#keylog {
-  position: absolute;
-  bottom: 0; left: 0;
-  font-size: 22px;
-  color: #56616c;
+.banner {
+  position: absolute; left: 96px; right: 96px; bottom: 120px; padding: 16px 28px;
+  background: #5a1f28; border-radius: 12px; font-size: 26px; white-space: pre-wrap;
 }

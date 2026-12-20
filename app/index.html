@@ -6,23 +6,58 @@
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-  <main id="app">
-    <header>
-      <h1>Spincast</h1>
-      <p class="sub">Arrow keys move &middot; OK selects &middot; Back exits</p>
-    </header>
+  <div id="np-bg"></div>
 
-    <nav class="grid" id="menu">
-      <button class="tile focusable" data-action="hello">Say hello</button>
-      <button class="tile focusable" data-action="info">Device info</button>
-      <button class="tile focusable" data-action="clock">Toggle clock</button>
-      <button class="tile focusable" data-action="exit">Exit</button>
-    </nav>
+  <section id="setup" class="screen" hidden>
+    <h1>Spincast</h1>
+    <p class="sub">Connect to your Music Assistant server</p>
+    <label class="field">
+      <span>Server</span>
+      <input id="setup-server" class="focusable" type="text" placeholder="192.168.0.101 or ws://host:8927/sendspin" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field">
+      <span>Player name</span>
+      <input id="setup-name" class="focusable" type="text" autocomplete="off" spellcheck="false">
+    </label>
+    <button id="setup-connect" class="button focusable" type="button">Connect</button>
+    <p id="setup-error" class="error" role="alert"></p>
+  </section>
 
-    <section id="output" aria-live="polite"></section>
-    <div id="clock" hidden></div>
-    <div id="keylog"></div>
-  </main>
+  <section id="now-playing" class="screen" hidden>
+    <div class="art-wrap"><img id="np-art" alt=""></div>
+    <div class="info">
+      <p id="np-message" class="message"></p>
+      <div id="np-track">
+        <h1 id="np-title"></h1>
+        <p id="np-artist" class="artist"></p>
+        <p id="np-album" class="album"></p>
+        <div class="progress">
+          <div class="bar"><div id="np-bar-fill" class="fill"></div></div>
+          <div class="times"><span id="np-elapsed">0:00</span><span id="np-duration">0:00</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="np-prev" class="button round" type="button" aria-label="Previous">&#9198;</button>
+        <button id="np-play" class="button round big" type="button" aria-label="Play">&#9654;</button>
+        <button id="np-next" class="button round" type="button" aria-label="Next">&#9197;</button>
+        <span id="np-shuffle" class="mode">Shuffle</span>
+        <span id="np-repeat" class="mode">Repeat</span>
+      </div>
+    </div>
+    <p id="np-status" class="status"></p>
+  </section>
+
+  <div id="pairing" class="overlay" hidden>
+    <div class="dialog">
+      <p class="label">Enter this code in Music Assistant</p>
+      <p id="pairing-code" class="code"></p>
+      <p id="pairing-message" class="pairing-message"></p>
+    </div>
+  </div>
+
+  <div id="notice" class="notice" hidden></div>
+  <div id="fatal" class="overlay fatal" hidden><p id="fatal-text"></p></div>
+  <div id="banner" class="banner" hidden></div>
 
   <!-- built from src/ by scripts/build.mjs -->
   <script src="js/main.js"></script>
