@@ -181,13 +181,16 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@sendspin/sendspin-js': 37dfa0a65ffa0e36b2e2f30419b0aef5b6fd8f44dd1dc084371d4811808a0167
+
 importers:
 
   .:
     dependencies:
       '@sendspin/sendspin-js':
         specifier: ^6.1.0
-        version: 6.1.0
+        version: 6.1.0(patch_hash=37dfa0a65ffa0e36b2e2f30419b0aef5b6fd8f44dd1dc084371d4811808a0167)
     devDependencies:
       '@webos-tools/cli':
         specifier: ^3.2.6
@@ -1966,7 +1969,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@sendspin/sendspin-js@6.1.0':
+  '@sendspin/sendspin-js@6.1.0(patch_hash=37dfa0a65ffa0e36b2e2f30419b0aef5b6fd8f44dd1dc084371d4811808a0167)':
     dependencies:
       '@noble/ciphers': 2.5.0
       '@noble/curves': 2.5.1

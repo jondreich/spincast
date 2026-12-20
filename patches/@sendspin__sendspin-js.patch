@@ -1,0 +1,16 @@
+diff --git a/dist/index.js b/dist/index.js
+index e3efdc4d1222c80d0de1ad433f9372b62534a9e1..3ef7cffca1acb52f1f2f5f9db8fc85788bc4abb9 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -19,7 +19,10 @@ function detectIsMobile() {
+ function detectIsCastRuntime() {
+     if (typeof navigator === "undefined")
+         return false;
+-    return /CrKey/i.test(navigator.userAgent);
++    // Spincast patch: LG webOS TVs get the Cast settings too. With the default
++    // 20 s schedule horizon the audio thread of these TVs saturates on thousands
++    // of scheduled AudioBufferSourceNodes, and their getOutputTimestamp() is unusable.
++    return /CrKey|Web0S/i.test(navigator.userAgent);
+ }
+ // Add a small cushion beyond the measured buffered runway so delayed timer
+ // delivery does not cut playback off just before the last scheduled audio ends.
