@@ -1,6 +1,9 @@
 /* 1920x1080 layout, kept inside a ~5% safe area for overscan. */
 * { box-sizing: border-box; }
 
+/* --accent is set from the album art at runtime (src/views/accent.ts). */
+:root { --accent: #ff3d6e; }
+
 html, body {
   margin: 0;
   width: 1920px;
@@ -35,7 +38,7 @@ html, body {
   font: inherit; font-size: 36px; color: inherit; background: #1c242c;
   border: 4px solid transparent; border-radius: 14px; padding: 18px 56px; outline: none;
 }
-.focused, .field input:focus { border-color: #ff3d6e; background: #26313b; }
+.focused, .field input:focus { border-color: var(--accent); background: #26313b; }
 .error { font-size: 30px; color: #ff8a8a; min-height: 40px; margin-top: 28px; }
 
 /* Now playing */
@@ -49,7 +52,7 @@ html, body {
 .album { font-size: 34px; margin: 0 0 48px; color: #8a97a5; }
 .artist, .album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progress .bar { height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
-.progress .fill { height: 100%; width: 0; background: #ff3d6e; }
+.progress .fill { height: 100%; width: 0; background: var(--accent); transition: background-color 600ms; }
 .times { display: flex; justify-content: space-between; font-size: 28px; color: #8a97a5; margin-top: 12px; }
 .controls { display: flex; align-items: center; margin-top: 56px; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -61,7 +64,7 @@ html, body {
 }
 .round.big { width: 136px; height: 136px; color: #101418; background: #f2f5f8; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
 .round.big .icon { width: 60px; height: 60px; }
-.round:hover, .round.focused { border-color: #ff3d6e; }
+.round:hover, .round.focused { border-color: var(--accent); }
 #np-play .i-pause, #np-play.playing .i-play { display: none; }
 #np-play.playing .i-pause { display: block; }
 .modes { display: flex; margin-left: 32px; }
@@ -70,7 +73,7 @@ html, body {
   width: 80px; height: 80px; margin-right: 8px; color: rgba(232, 237, 242, 0.35);
 }
 .mode .icon { width: 48px; height: 48px; }
-.mode.on { color: #ff3d6e; }
+.mode.on { color: var(--accent); transition: color 600ms; }
 .mode.on::after {
   content: ""; position: absolute; bottom: 2px; left: 50%;
   width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: currentColor;
@@ -112,7 +115,7 @@ html, body {
 }
 .volume .icon { width: 44px; height: 44px; flex: none; }
 .vbar { flex: 1; height: 10px; margin: 0 24px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
-.vfill { height: 100%; width: 0; background: #ff3d6e; transition: width 120ms; }
+.vfill { height: 100%; width: 0; background: var(--accent); transition: width 120ms; }
 .volume.muted .vfill { background: #56616c; }
 .vlevel { width: 56px; font-size: 32px; text-align: right; font-variant-numeric: tabular-nums; }
 .banner {

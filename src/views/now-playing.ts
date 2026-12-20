@@ -1,5 +1,6 @@
 import type { AppState } from '../app-state';
 import { formatTime, positionAt } from '../progress';
+import { accentFromArt } from './accent';
 
 const FALLBACK_ART = 'largeIcon.png';
 const NOTICE_MS = 2000;
@@ -44,6 +45,7 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
     artUrl = next;
     art.src = next;
     bg.style.backgroundImage = url ? `url("${url.replace(/"/g, '%22')}")` : 'none';
+    accentFromArt(url);
   };
 
   return {
