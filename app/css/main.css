@@ -53,6 +53,9 @@ html, body {
 .artist, .album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progress .bar { height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
 .progress .fill { height: 100%; width: 0; background: var(--accent); transition: background-color 600ms; }
+.progress .bar { transition: height 150ms; }
+.progress.scrubbing .bar { height: 18px; border-radius: 9px; }
+.progress.scrubbing #np-elapsed { color: var(--accent); font-weight: bold; }
 .times { display: flex; justify-content: space-between; font-size: 28px; color: #8a97a5; margin-top: 12px; }
 .controls { display: flex; align-items: center; margin-top: 56px; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

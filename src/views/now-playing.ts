@@ -12,6 +12,8 @@ export interface NowPlayingView {
   render(state: AppState, playerName: string): void;
   notice(text: string): void;
   showHints(): void;
+  /** Shows the bar at position + offsetMs while scrubbing; null returns to live progress. */
+  preview(offsetMs: number | null): void;
 }
 
 export function createNowPlayingView(handlers: { onButton(button: 'previous' | 'toggle' | 'next'): void }): NowPlayingView {
@@ -35,6 +37,10 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
   let hintsTimer: ReturnType<typeof setTimeout> | undefined;
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   let artUrl: string | null = null;
+  let previewOffset: number | null = null;
+  let lastState: AppState | null = null;
+  let lastName = '';
+  const progress = section.querySelector('.progress')!;
 
   byId('np-prev').addEventListener('click', () => handlers.onButton('previous'));
   play.addEventListener('click', () => handlers.onButton('toggle'));
@@ -62,6 +68,8 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
       bg.hidden = true;
     },
     render(state, playerName) {
+      lastState = state;
+      lastName = playerName;
       const t = state.track;
       setArt(t?.artworkUrl);
 
@@ -76,7 +84,7 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
         title.textContent = t.title ?? '';
         artist.textContent = t.artist ?? '';
         album.textContent = t.album ?? '';
-        const pos = positionAt(t, performance.now());
+        const pos = positionAt(t, performance.now()) + (previewOffset ?? 0);
         fill.style.width = t.durationMs > 0 ? `${(pos / t.durationMs) * 100}%` : '0';
         elapsed.textContent = formatTime(pos);
         duration.textContent = t.durationMs > 0 ? formatTime(t.durationMs) : '';
@@ -96,6 +104,11 @@ export function createNowPlayingView(handlers: { onButton(button: 'previous' | '
       if (state.connection === 'unreachable') parts.push(`Can't reach ${state.serverLabel}. Press Blue for settings.`);
       if (state.muted) parts.push('Muted');
       status.textContent = parts.join(' · ');
+    },
+    preview(offsetMs) {
+      previewOffset = offsetMs;
+      progress.classList.toggle('scrubbing', offsetMs !== null);
+      if (lastState) this.render(lastState, lastName);
     },
     showHints() {
       hints.hidden = false;

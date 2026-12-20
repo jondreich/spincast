@@ -3,6 +3,9 @@ import { AMBIENT_AFTER_MS } from './ambient';
 import type { AppState } from './app-state';
 import { startClock } from './clock';
 import { nowPlayingAction, type Action } from './controls';
+import { KEYS } from './keys';
+import { positionAt } from './progress';
+import { clampOffset, createScrubber } from './scrub';
 import { SpincastPlayer } from './sendspin';
 import {
   DEFAULT_PLAYER_NAME, loadSettings, normalizeServerAddress, saveSettings, serverLabel, type Settings,
@@ -31,6 +34,33 @@ const nowPlaying = createNowPlayingView({
 
 const volumeOverlay = createVolumeOverlay();
 const ambient = createAmbientView();
+
+/** Clamps a scrub offset to the current track, or null if seeking isn't possible. */
+function scrubTarget(offset: number): number | null {
+  const t = state?.track;
+  if (!t || !state?.commands.includes('seek_relative')) return null;
+  return clampOffset(positionAt(t, performance.now()), offset, t.durationMs);
+}
+
+const scrubber = createScrubber({
+  onTap: (dir) => {
+    if (state) perform(nowPlayingAction(dir > 0 ? KEYS.RIGHT : KEYS.LEFT, state, lastBackAt, performance.now()));
+  },
+  onPreview: (offset) => {
+    const target = scrubTarget(offset);
+    if (target === null) {
+      scrubber.cancel();
+      nowPlaying.notice('Seeking not available');
+      return;
+    }
+    nowPlaying.preview(target);
+  },
+  onCommit: (offset) => {
+    const target = scrubTarget(offset);
+    nowPlaying.preview(null);
+    if (target) perform({ type: 'command', command: 'seek_relative', params: { offset_ms: target } });
+  },
+});
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Restarts the countdown to ambient mode; only runs on the now-playing screen. */
@@ -105,6 +135,8 @@ async function submitSetup(values: SetupValues): Promise<void> {
 
 function showSetup(): void {
   screen = 'setup';
+  scrubber.cancel();
+  nowPlaying.preview(null);
   ambient.hide();
   resetIdle();
   nowPlaying.hide();
@@ -186,6 +218,11 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (!state) return;
+  if (e.keyCode === KEYS.LEFT || e.keyCode === KEYS.RIGHT) {
+    e.preventDefault();
+    if (!e.repeat) scrubber.down(e.keyCode === KEYS.RIGHT ? 1 : -1);
+    return;
+  }
   const action = nowPlayingAction(e.keyCode, state, lastBackAt, performance.now());
   if (action.type === 'none') return;
   e.preventDefault();
@@ -201,6 +238,15 @@ const showError = (err: unknown) => {
   banner.hidden = false;
   setTimeout(() => (banner.hidden = true), 8000);
 };
+document.addEventListener('keyup', (e) => {
+  if (e.keyCode === KEYS.LEFT || e.keyCode === KEYS.RIGHT) scrubber.up();
+});
+// A hold interrupted by leaving the app must not seek later.
+window.addEventListener('blur', () => {
+  scrubber.cancel();
+  nowPlaying.preview(null);
+});
+
 // Moving the Magic Remote pointer also counts as activity.
 document.addEventListener('mousemove', () => {
   if (ambient.active) ambient.hide();
